@@ -84,9 +84,18 @@ streamlit run rag_voice.py
 - 扫描件 PDF（图片型）提取不到文字，需要 OCR
 - 内存索引不持久化，刷新页面需重新上传文档——文档量大或需多用户共享时，应换成真正的向量数据库
 
-## 致谢
+## 项目背景与改造说明
 
-改造自 [awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps) 的 `voice_rag_openaisdk`。
+本项目以 [awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps)（Apache-2.0）中的
+`voice_rag_openaisdk` 为起点重构。原项目依赖 Qdrant 云服务与 OpenAI 全家桶；
+下表列出本项目重新设计的部分：
 
-相比原项目的主要改动：Qdrant → 内存向量检索、FastEmbed → bge-m3 API、OpenAI → DeepSeek + CosyVoice2、
-砍掉多余的 TTS 指令 Agent、新增召回相似度可视化与问答历史留痕。
+| 维度 | 原项目 | 本项目 |
+|---|---|---|
+| 向量存储 | Qdrant 云服务（需额外部署 + 独立 key） | 内存向量检索（chunk 量级下 numpy 余弦足够，少一个依赖） |
+| Embedding | FastEmbed 本地模型（需下载） | 硅基流动 bge-m3 API（与 TTS 共用一个 key） |
+| 问答模型 | GPT-4o | DeepSeek |
+| 语音合成 | gpt-4o-mini-tts + 一个专门写语音指令的 Agent | CosyVoice2 情感前缀（砍掉那次多余的模型调用） |
+| 召回可见性 | 仅显示来源文件名 | 展示召回片段全文 + 相似度分数，便于判断问题出在检索还是生成 |
+| 问答留痕 | 无 | 问答历史可检索、可导出（含召回相似度），作为召回质量评估的原始数据 |
+| 界面语言 | 英文 | 全中文 |
